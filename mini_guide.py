@@ -6,6 +6,8 @@ from datetime import datetime, timedelta, timezone
 SOURCES = ["https://xmltvfr.fr/xmltv/xmltv.xml.gz", "https://xmltvfr.fr/xmltv/xmltv.xml"]
 OUT = "guide.xml.gz"
 DESC_MAX = 200
+# Noms en plus pour les chaînes que les fournisseurs écrivent autrement (ex. « CA| ICI RDI »).
+ALIASES = {"RDI.ca": ["ICI RDI"]}
 
 def open_source(path=None):
     if path:
@@ -33,6 +35,8 @@ def main():
                 ch = ET.Element("channel", id=el.get("id", ""))
                 for name in el.findall("display-name"):
                     ET.SubElement(ch, "display-name").text = name.text
+                for alias in ALIASES.get(el.get("id", ""), []):
+                    ET.SubElement(ch, "display-name").text = alias
                 icon = el.find("icon")
                 if icon is not None:
                     ET.SubElement(ch, "icon", src=icon.get("src", ""))
